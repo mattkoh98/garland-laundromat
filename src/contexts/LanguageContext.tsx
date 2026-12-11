@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 
 type Language = 'en' | 'es';
 
@@ -19,31 +19,36 @@ export const useLanguage = () => {
   return context;
 };
 
-interface LanguageProviderProps {
-  children: ReactNode;
-}
+const STORAGE_KEY = 'lw-lang';
 
-export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('en');
+const initialLanguage = (): Language => {
+  try {
+    const param = new URLSearchParams(window.location.search).get('lang');
+    if (param === 'es' || param === 'en') return param;
+    return localStorage.getItem(STORAGE_KEY) === 'es' ? 'es' : 'en';
+  } catch {
+    return 'en';
+  }
+};
 
-  const toggleLanguage = () => {
-    setLanguage(language === 'en' ? 'es' : 'en');
-  };
+export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [language, setLanguage] = useState<Language>(initialLanguage);
 
-  const getText = (en: string, es: string) => {
-    return language === 'en' ? en : es;
-  };
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem(STORAGE_KEY, language);
+    } catch {
+      /* storage unavailable (private mode); the choice just won't persist */
+    }
+  }, [language]);
 
-  const value = {
-    language,
-    setLanguage,
-    toggleLanguage,
-    getText,
-  };
+  const toggleLanguage = () => setLanguage(language === 'en' ? 'es' : 'en');
+  const getText = (en: string, es: string) => (language === 'en' ? en : es);
 
   return (
-    <LanguageContext.Provider value={value}>
+    <LanguageContext.Provider value={{ language, setLanguage, toggleLanguage, getText }}>
       {children}
     </LanguageContext.Provider>
   );
-}; 
+};

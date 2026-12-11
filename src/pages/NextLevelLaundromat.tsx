@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import BetterDry from "@/assets/Better Dry - Bilingual  (1).png";
 import CleanerCloths from "@/assets/Cleaner Cloths - Bilingual  (1).png";
@@ -7,55 +6,39 @@ import HowMayWeHelp from "@/assets/How May We Help You - Bilingual  (1).png";
 import MoreWashOptions from "@/assets/More Wash Options - Bilingual  (1).png";
 
 const posters = [
-  { src: BetterDry, alt: "Better Dry - Bilingual Poster" },
-  { src: CleanerCloths, alt: "Cleaner Cloths - Bilingual Poster" },
-  { src: Comforter, alt: "Comforter - Bilingual Poster" },
-  { src: HowMayWeHelp, alt: "How May We Help You - Bilingual Poster" },
-  { src: MoreWashOptions, alt: "More Wash Options - Bilingual Poster" },
+  { src: CleanerCloths, alt: "Cleaner clothes: our high-spin washers remove more water, dirt and soap residue" },
+  { src: BetterDry, alt: "Better dry: reversing dryers prevent balling and damp spots" },
+  { src: MoreWashOptions, alt: "More wash options: sanitize, comforter and delicate cycles" },
+  { src: Comforter, alt: "Comforter cycle for comforters, duvets and heavy blankets" },
+  { src: HowMayWeHelp, alt: "How may we help you? Our trained staff is here to help" },
 ];
 
 const NextLevelLaundromat = () => {
   const { getText } = useLanguage();
 
   return (
-    <div className="py-20">
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-12">
-
-
-
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            {getText("Next Level Laundromat", "Experiencia Bilingüe en la Tienda")}
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+    <>
+      <section className="page-head">
+        <div className="wrap">
+          <span className="eyebrow sky">{getText("In the store", "En la tienda")}</span>
+          <h1 className="cond">{getText("Next Level machines", "Máquinas Next Level")}</h1>
+          <p>
             {getText(
-              "Explore our modernized laundromat easier and more welcoming for everyone.",
-              "Explore nuestra señalización bilingüe que hace que lavar la ropa sea más fácil y acogedor para todos."
+              "The bilingual guides on our walls, explaining what our washers and dryers do differently.",
+              "Las guías bilingües de nuestras paredes, que explican lo que hacen diferente nuestras lavadoras y secadoras."
             )}
           </p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {posters.map((poster, index) => (
-            <Card
-              key={index}
-              className="overflow-hidden hover:shadow-medium hover:-translate-y-1 transition-all duration-300 bg-fresh-white"
-            >
-              <div className="aspect-[3/4] bg-muted">
-                <img
-                  src={poster.src}
-                  alt={poster.alt}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            </Card>
+      </section>
+      <section className="sec">
+        <div className="wrap posters">
+          {posters.map((p) => (
+            <img key={p.alt} src={p.src} alt={p.alt} loading="lazy" />
           ))}
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 };
 
 export default NextLevelLaundromat;
-

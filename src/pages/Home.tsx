@@ -1,328 +1,315 @@
 import { Link, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { CheckCircle, Clock, Sparkles, MapPin, Phone } from "lucide-react";
-import heroImage from "@/assets/hero-laundromat.jpg";
-import OpeningSpecialFront from "@/assets/opening-special-free-dry.jpg";
-import OpeningSpecialBack from "@/assets/EDDM bilingual - final-2.png";
+import { Navigation } from "lucide-react";
+import storefront from "@/assets/storefront.jpg";
+import floor from "@/assets/floor.jpg";
+import openingSpecial from "@/assets/opening-special-free-dry.jpg";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getMarketConfig } from "@/lib/market";
+import { directionsUrl, getMarketConfig, mapEmbedUrl } from "@/lib/market";
+import { useTexasClock } from "@/hooks/use-store-hours";
+
+const DAYS = [
+  { key: "Mon", en: "Monday", es: "Lunes" },
+  { key: "Tue", en: "Tuesday", es: "Martes" },
+  { key: "Wed", en: "Wednesday", es: "Miércoles" },
+  { key: "Thu", en: "Thursday", es: "Jueves" },
+  { key: "Fri", en: "Friday", es: "Viernes" },
+  { key: "Sat", en: "Saturday", es: "Sábado" },
+  { key: "Sun", en: "Sunday", es: "Domingo" },
+];
 
 const Home = () => {
-  const { getText } = useLanguage();
+  const { language, getText } = useLanguage();
   const { market } = useParams();
-  const marketConfig = getMarketConfig(market);
-  const basePath = `/${marketConfig.key}`;
+  const m = getMarketConfig(market);
+  const basePath = `/${m.key}`;
+  const today = useTexasClock().day;
+  const t = (b: { en: string; es: string }) => b[language];
+  const directions = directionsUrl(m);
 
   const services = [
     {
-      icon: Sparkles,
-      title: getText('Self-Service Laundry', 'Lavandería de Autoservicio'),
-      description: getText('Clean, modern machines in a comfortable space', 'Máquinas modernas y un espacio cómodo'),
-      price: getText('Great prices every day', 'Excelentes precios todos los días')
+      title: getText("Self-service", "Autoservicio"),
+      sub: getText("Washers from small loads to 85 lb", "Desde cargas pequeñas hasta 85 lb"),
+      body: getText(
+        "Load up, tap your store card and go. Cycles for sanitizing, comforters and delicates.",
+        "Cargue, pague con la tarjeta de la tienda y listo. Ciclos para desinfectar, edredones y ropa delicada."
+      ),
+      pill: getText("Walk in", "Sin cita"),
     },
     {
-      icon: Clock,
-      title: getText('Wash & Fold Drop-Off', 'Servicio de Lavado y Doblado'),
-      description: getText('Professional cleaning and folding service', 'Servicio profesional de lavado y doblado'),
-      price: getText('Call for current pricing', 'Llame para precios actuales')
+      title: getText("Wash & fold drop-off", "Lavado y doblado"),
+      sub: getText("Ready within 24 hours", "Listo en 24 horas"),
+      body: getText(
+        "Drop it at the counter and we'll text you when it's ready. Tell us about allergies or special care and we'll follow it.",
+        "Déjela en el mostrador y le enviamos un mensaje de texto cuando esté lista. Avísenos si tiene alergias o instrucciones especiales."
+      ),
+      pill: getText("Call for pricing", "Llame para precios"),
     },
     {
-      icon: Clock,
-      title: getText('Same Day Service', 'Servicio el Mismo Día'),
-      description: getText('Get your laundry back with 24 hour turnaround', 'Reciba su ropa con entrega en 24 horas'),
-      price: getText('Available 7 days', 'Disponible 7 días')
-    }
+      title: getText("Regulars & businesses", "Clientes frecuentes"),
+      sub: getText("Discounts on every service", "Descuentos en todos los servicios"),
+      body: getText(
+        "Coming every week, or washing for a salon, gym or restaurant? Ask in store about regular and commercial discounts.",
+        "¿Viene cada semana o lava para un negocio? Pregunte en la tienda por descuentos para clientes frecuentes y comerciales."
+      ),
+      pill: getText("Ask in store", "Pregunte en tienda"),
+    },
   ];
 
-  const features = [
-    getText('Eco-friendly detergents', 'Detergentes ecológicos'),
-    getText('Clean, comfortable environment', 'Ambiente limpio y cómodo'),
-    getText('Satisfaction guarantee', 'Garantía de satisfacción')
+  const faqs = [
+    {
+      q: getText("Do I need quarters?", "¿Necesito monedas?"),
+      a: getText(
+        "No. The machines run on a store card, and you can pay with cash, credit or debit.",
+        "No. Las máquinas funcionan con una tarjeta de la tienda. Puede pagar con efectivo, crédito o débito."
+      ),
+    },
+    {
+      q: getText("How big are the washers?", "¿Qué tan grandes son las lavadoras?"),
+      a: getText(
+        "Up to 85 lb washers and 55 lb dryers, big enough for king comforters and heavy blankets.",
+        "Tenemos lavadoras de hasta 85 libras y secadoras de hasta 55 libras, suficientes para edredones y cobijas pesadas."
+      ),
+    },
+    {
+      q: getText("How do I know my drop-off is ready?", "¿Cómo sé cuándo está lista mi ropa?"),
+      a: getText(
+        "We give you an estimated time at the counter and send an automatic text when it's ready.",
+        "Le damos una hora estimada al dejarla y le enviamos un mensaje de texto automáticamente cuando esté lista."
+      ),
+    },
+    {
+      q: getText("Do you pick up or deliver?", "¿Ofrecen recogida a domicilio?"),
+      a: getText(
+        "Not yet. Everything is in store: self-service and wash & fold drop-off.",
+        "Todavía no. Todos los servicios son en la tienda: autoservicio y lavado y doblado."
+      ),
+    },
+    {
+      q: getText("Can you handle special garments?", "¿Pueden lavar prendas especiales?"),
+      a: getText(
+        "Yes, including delicates. Tell the attendant about any care instructions when you drop off.",
+        "Sí, incluidas prendas delicadas. Díganos las instrucciones de cuidado al dejarlas."
+      ),
+    },
+    {
+      q: getText("What detergent do you use for drop-off?", "¿Qué detergente usan?"),
+      a: getText(
+        "Eco-friendly detergents that are gentle on sensitive skin. Tell us about allergies or a brand you prefer.",
+        "Detergentes ecológicos y suaves con la piel sensible. Díganos si tiene alergias o una preferencia."
+      ),
+    },
+    {
+      q: getText("When is it least busy?", "¿Cuándo hay menos gente?"),
+      a: getText(
+        "Weekday mornings and early evenings. Saturday mornings and Sunday afternoons are the busiest.",
+        "Entre semana por la mañana y temprano en la noche. Los sábados por la mañana y domingos por la tarde son los más llenos."
+      ),
+    },
+    {
+      q: getText("What if I'm not happy with my order?", "¿Y si no quedo satisfecho?"),
+      a: getText(
+        "Tell us within 24 hours and we'll rewash it free or refund you.",
+        "Avísenos dentro de 24 horas y la volvemos a lavar gratis o le devolvemos el dinero."
+      ),
+    },
   ];
 
   return (
-    <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative h-[600px] flex items-center justify-center overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroImage})` }}
-        />
-        <div className="absolute inset-0 bg-black/30" />
-        
-        <div className="relative z-10 text-center text-white max-w-4xl mx-auto px-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6">
-            {getText('Fresh. Clean. Reliable.', 'Fresco. Limpio. Confiable.')}
-          </h1>
-          <p className="text-xl md:text-2xl mb-8 text-white/90">
-            {getText(
-              `Your neighborhood laundromat in ${marketConfig.name} with self-service and wash & fold options`,
-              `Su lavandería de confianza en ${marketConfig.name} con opciones de autoservicio y lavado y doblado`
-            )}
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to={`${basePath}/location`}>
-              <Button variant="clean" size="lg" className="text-lg px-8 py-3">
-                {getText('Get Directions', 'Obtener Direcciones')}
-              </Button>
-            </Link>
+    <>
+      <section className="hero">
+        <div className="wrap">
+          <div>
+            <span className="eyebrow sky">{getText(`Laundromat in ${m.cityState}`, `Lavandería en ${m.cityState}`)}</span>
+            <h1 className="cond">
+              {getText("Wash here.", "Lave aquí.")}
+              <span className="o">{getText("Dry free.", "Seque gratis.")}</span>
+            </h1>
+            <p className="lede">
+              {t(m.promo)}. {getText("New machines, always attended, no coins needed.", "Máquinas nuevas, siempre con encargado y sin monedas.")}
+            </p>
+            <div className="ctas">
+              <a className="btn btn-orange" href={directions} target="_blank" rel="noopener noreferrer">
+                <Navigation strokeWidth={2.4} />
+                {getText("Get directions", "Cómo llegar")}
+              </a>
+              <Link className="btn btn-ghost" to={`${basePath}#visit`}>{getText("See hours", "Ver horario")}</Link>
+            </div>
           </div>
-          
-          <div className="mt-8 text-center">
-            <div className="flex flex-col sm:flex-row gap-6 justify-center items-center text-white/90 text-lg">
-              <div className="flex items-center gap-3 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-lg">
-                <MapPin className="w-5 h-5" />
-                <span className="font-medium">{marketConfig.fullAddress}</span>
-              </div>
-              <div className="flex items-center gap-3 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-lg">
-                <Phone className="w-5 h-5" />
-                <a href={`tel:${marketConfig.phoneHref}`} className="hover:text-white transition-colors font-medium">
-                  {marketConfig.phoneDisplay}
-                </a>
+          <div className="hero-photo">
+            <img src={storefront} alt={getText("LaundroWell Washateria storefront at dusk", "Fachada de LaundroWell Washateria")} />
+            <span className="photo-tag">{getText("Open every day, 7am–11pm", "Abierto todos los días, 7am–11pm")}</span>
+            <div className="sticker">
+              <div>
+                <b>{getText("Free dry", "Secado gratis")}</b>
+                <span>{getText("with your wash", "con su lavado")}</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {marketConfig.key === "san-antonio" && (
-        <section className="py-16 bg-slate-50">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 mb-8">
-              <div>
-                <p className="inline-flex items-center rounded-full bg-laundry-blue/10 text-laundry-blue px-3 py-1 text-xs font-semibold uppercase tracking-wide mb-3">
-                  {getText('Opening Special', 'Especial de Apertura')}
-                </p>
-                <h2 className="text-3xl font-bold text-foreground mb-2">
-                  {getText('Next Level Laundromat Grand Opening', 'Gran Apertura de Next Level Laundromat')}
-                </h2>
-                <p className="text-sm md:text-base text-muted-foreground max-w-xl">
-                  {getText(
-                    'Check your mailer or visit our store to see our bilingual grand‑opening offers, designed to make your first visit easy and affordable.',
-                    'Revise su correo o visite nuestra tienda para ver nuestras ofertas bilingües de gran apertura, diseñadas para que su primera visita sea fácil y económica.'
-                  )}
-                </p>
-              </div>
-            </div>
+      <div className="facts">
+        <div className="wrap">
+          <div className="fact"><b>85 lb</b><span>{getText("Largest washers", "Lavadoras más grandes")}</span></div>
+          <div className="fact"><b>{getText("No coins", "Sin monedas")}</b><span>{getText("Store card, credit or debit", "Tarjeta de la tienda, crédito o débito")}</span></div>
+          <div className="fact"><b>{getText("Attended", "Con encargado")}</b><span>{getText("Staff on the floor all day", "Personal en la tienda todo el día")}</span></div>
+          <div className="fact"><b>7a–11p</b><span>{getText("Seven days a week", "Los 7 días de la semana")}</span></div>
+        </div>
+      </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="overflow-hidden rounded-xl border border-border/60 bg-white shadow-sm">
-                <div className="aspect-[4/3] bg-muted flex items-center justify-center">
-                  <img
-                    src={OpeningSpecialFront}
-                    alt="Grand opening bilingual mailer front"
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-              <div className="overflow-hidden rounded-xl border border-border/60 bg-white shadow-sm">
-                <div className="aspect-[4/3] bg-muted flex items-center justify-center">
-                  <img
-                    src={OpeningSpecialBack}
-                    alt="Grand opening bilingual mailer back"
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Free Dry Promo — Garland only */}
-      {marketConfig.key === "garland" && (
-        <section className="py-20 bg-slate-50">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="text-center mb-10">
-              <p className="inline-flex items-center rounded-full bg-laundry-blue/10 text-laundry-blue px-3 py-1 text-xs font-semibold uppercase tracking-wide mb-3">
-                {getText('Exclusive Offer', 'Oferta Exclusiva')}
-              </p>
-              <h2 className="text-4xl font-bold text-foreground mb-4">
-                {getText('Free Dry With Every Wash', 'Secado Gratis con Cada Lavado')}
+      <section className="sec" id="services">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <span className="eyebrow blue">{getText("What we do", "Lo que hacemos")}</span>
+              <h2 className="cond">
+                {getText("Three ways", "Tres maneras")}
+                <br />
+                {getText("to get it done", "de lavar")}
               </h2>
-              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                {getText(
-                  'At our Garland location, every self-service wash cycle comes with a free dryer cycle. Wash and dry for the price of one.',
-                  'En nuestra ubicación de Garland, cada ciclo de lavado de autoservicio incluye un ciclo de secado gratis. Lave y seque por el precio de uno.'
-                )}
-              </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card className="hover:shadow-medium transition-all duration-300 transform hover:scale-105 border-laundry-blue/20">
-                <CardContent className="p-8 text-center">
-                  <div className="w-14 h-14 rounded-full bg-laundry-blue/10 flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="w-7 h-7 text-laundry-blue" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">
-                    {getText('Wash Your Clothes', 'Lave Su Ropa')}
-                  </h3>
-                  <p className="text-muted-foreground">
-                    {getText('Use any of our modern self-service washing machines', 'Use cualquiera de nuestras modernas lavadoras de autoservicio')}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="hover:shadow-medium transition-all duration-300 transform hover:scale-105 bg-gradient-to-br from-laundry-blue to-laundry-blue-dark border-0">
-                <CardContent className="p-8 text-center">
-                  <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircle className="w-7 h-7 text-white" />
-                  </div>
-                  <p className="text-white/80 text-sm font-semibold uppercase tracking-widest mb-1">
-                    {getText('You Get', 'Usted Recibe')}
-                  </p>
-                  <h3 className="text-4xl font-black text-white mb-1">
-                    {getText('FREE', 'GRATIS')}
-                  </h3>
-                  <p className="text-2xl font-bold text-white/90">
-                    {getText('Dryer Cycle', 'Ciclo de Secado')}
-                  </p>
-                  <p className="text-white/70 text-sm mt-3">
-                    {getText('No coupons needed', 'Sin cupones necesarios')}
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="hover:shadow-medium transition-all duration-300 transform hover:scale-105 border-laundry-blue/20">
-                <CardContent className="p-8 text-center">
-                  <div className="w-14 h-14 rounded-full bg-laundry-blue/10 flex items-center justify-center mx-auto mb-4">
-                    <Clock className="w-7 h-7 text-laundry-blue" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">
-                    {getText('Save Every Visit', 'Ahorre en Cada Visita')}
-                  </h3>
-                  <p className="text-muted-foreground">
-                    {getText('Available 7 days a week — no limits, no fine print', 'Disponible 7 días a la semana — sin límites, sin letra pequeña')}
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-
-            <p className="text-center text-sm text-muted-foreground mt-8">
-              {getText('Valid at LaundroWell Garland location only · 2006 W Buckingham Rd, Garland, TX 75042', 'Válido solo en LaundroWell Garland · 2006 W Buckingham Rd, Garland, TX 75042')}
-            </p>
+            <p>{getText("Do it yourself, leave it with us, or ask about rates for your business.", "Hágalo usted mismo, déjelo con nosotros, o pregunte por precios para su negocio.")}</p>
           </div>
-        </section>
-      )}
-
-      {/* Services Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-foreground mb-4">
-              {getText('Our Services', 'Nuestros Servicios')}
-            </h2>
-            <p className="text-xl text-muted-foreground">
-              {getText('Professional laundry care made easy', 'Cuidado profesional de ropa hecho fácil')}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <Card key={index} className="hover:shadow-medium transition-all duration-300 transform hover:scale-105">
-                <CardContent className="p-8 text-center">
-                  <service.icon className="w-12 h-12 text-primary mx-auto mb-4" />
-                  <h3 className="text-xl font-semibold text-foreground mb-2">{service.title}</h3>
-                  <p className="text-muted-foreground mb-4">{service.description}</p>
-                  <p className="text-primary font-bold text-lg">{service.price}</p>
-                </CardContent>
-              </Card>
+          <div className="board">
+            {services.map((s, i) => (
+              <div className="row" key={i}>
+                <div className="n">0{i + 1}</div>
+                <h3>{s.title}<small>{s.sub}</small></h3>
+                <p>{s.body}</p>
+                <span className="pill">{s.pill}</span>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="text-4xl font-bold text-foreground mb-6">
-                {getText('Why Choose LaundroWell?', '¿Por Qué Elegir LaundroWell?')}
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                {getText(
-                  'We\'ve been serving the community for over 10 years with reliable, high-quality laundry services.',
-                  'Hemos estado sirviendo a la comunidad por más de 10 años con servicios de lavandería confiables y de alta calidad.'
-                )}
-              </p>
-              
-              <div className="space-y-4">
-                {features.map((feature, index) => (
-                  <div key={index} className="flex items-center space-x-3">
-                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
-                    <span className="text-foreground">{feature}</span>
-                  </div>
-                ))}
-              </div>
-
-
+      <section className="machines" id="machines">
+        <div className="grid">
+          <div className="photo" role="img" aria-label={getText("Rows of LaundroWell washers and dryers", "Filas de lavadoras y secadoras")} style={{ backgroundImage: `url(${floor})` }} />
+          <div className="copy">
+            <span className="eyebrow sky">{getText("Next Level machines", "Máquinas Next Level")}</span>
+            <h2 className="cond">
+              {getText("Faster.", "Más rápido.")}
+              <br />
+              <span className="o">{getText("Cleaner.", "Más limpio.")}</span>
+            </h2>
+            <div className="spec">
+              <div><b>85 lb</b><span>{getText("Washer capacity", "Capacidad de lavadora")}</span></div>
+              <div><b>55 lb</b><span>{getText("Dryer capacity", "Capacidad de secadora")}</span></div>
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <Card className="p-6 text-center">
-                <h3 className="text-3xl font-bold text-primary mb-2">10+</h3>
-                <p className="text-muted-foreground">
-                  {getText('Years of Service', 'Años de Servicio')}
-                </p>
-              </Card>
-              <Card className="p-6 text-center">
-                <h3 className="text-3xl font-bold text-primary mb-2">5000+</h3>
-                <p className="text-muted-foreground">
-                  {getText('Happy Customers', 'Clientes Felices')}
-                </p>
-              </Card>
-              <Card className="p-6 text-center">
-                <h3 className="text-3xl font-bold text-primary mb-2">24 Hrs</h3>
-                <p className="text-muted-foreground">
-                  {getText('Turn around time', 'Tiempo de entrega')}
-                </p>
-              </Card>
-              <Card className="p-6 text-center">
-                <h3 className="text-3xl font-bold text-primary mb-2">99%</h3>
-                <p className="text-muted-foreground">
-                  {getText('Satisfaction Rate', 'Tasa de Satisfacción')}
-                </p>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-laundry-blue to-laundry-blue-dark text-white">
-        <div className="max-w-4xl mx-auto text-center px-4">
-          <h2 className="text-4xl font-bold mb-6">
-            {getText('Ready to Experience Clean Care?', '¿Listo para Experimentar Cuidado Limpio?')}
-          </h2>
-          <p className="text-xl mb-8 text-white/90">
-            {getText(
-              `Visit us at our ${marketConfig.name} location and discover the difference quality makes.`,
-              `Visítenos en nuestra ubicación de ${marketConfig.name} y descubra la diferencia que hace la calidad.`
-            )}
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to={`${basePath}/location`}>
-              <Button variant="clean" size="lg" className="text-lg px-8 py-3">
-                <MapPin className="w-5 h-5 mr-2" />
-                {getText('Get Directions', 'Obtener Direcciones')}
-              </Button>
+            <ul className="points">
+              <li><span><b>{getText("High-spin washers.", "Lavadoras de alto centrifugado.")}</b> {getText("They pull out more water, dirt and soap residue.", "Sacan más agua, suciedad y residuos de jabón.")}</span></li>
+              <li><span><b>{getText("Reversing dryers.", "Secadoras reversibles.")}</b> {getText("No balled-up sheets or damp spots, and a faster dry.", "Sin bolas de ropa ni manchas húmedas, y secan más rápido.")}</span></li>
+              <li><span><b>{getText("More wash cycles.", "Más ciclos de lavado.")}</b> {getText("Pick the one your load needs:", "Elija el ciclo que necesita:")}</span></li>
+            </ul>
+            <ul className="cycles">
+              <li>{getText("Sanitize", "Desinfectar")}</li>
+              <li>{getText("Comforter", "Edredón")}</li>
+              <li>{getText("Delicate", "Delicado")}</li>
+            </ul>
+            <Link className="text-link" to={`${basePath}/next-level-laundromat`}>
+              {getText("See the in-store guides →", "Vea las guías de la tienda →")}
             </Link>
-            <a href={`tel:${marketConfig.phoneHref}`}>
-              <Button variant="clean" size="lg" className="text-lg px-8 py-3">
-                <Phone className="w-5 h-5 mr-2" />
-                {getText('Call the Store', 'Llamar a la Tienda')}
-              </Button>
-            </a>
           </div>
         </div>
       </section>
-    </div>
+
+      <section className="offer">
+        <div className="wrap">
+          <div className="card">
+            <div className="copy">
+              <span className="eyebrow blue">{t(m.promoLabel)}</span>
+              <h2 className="cond">{t(m.promo)}</h2>
+              <p className="note">{t(m.promoNote)}</p>
+              <a className="btn btn-navy" href={directions} target="_blank" rel="noopener noreferrer">
+                {getText("Come by today", "Visítenos hoy")}
+              </a>
+            </div>
+            <div className="art">
+              {m.key === "san-antonio" ? (
+                <img src={openingSpecial} alt={getText("Grand opening mailer: free dry for wash customers", "Volante de gran apertura: secado gratis para clientes de lavado")} loading="lazy" />
+              ) : (
+                <img src={floor} alt={getText("Dryers at LaundroWell", "Secadoras en LaundroWell")} loading="lazy" style={{ aspectRatio: "4 / 3", objectFit: "cover" }} />
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec visit" id="visit" style={{ paddingTop: 20 }}>
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <span className="eyebrow blue">{getText("Visit", "Visítenos")}</span>
+              <h2 className="cond">{getText("Hours & location", "Horario y ubicación")}</h2>
+            </div>
+          </div>
+          <div className="grid">
+            <div className="panel">
+              <span className="eyebrow blue">LaundroWell {m.name}</span>
+              <div className="addr">{m.addressLine1}<br />{m.addressLine2}</div>
+              <a className="phone" href={`tel:${m.phoneHref}`}>{m.phoneDisplay}</a>
+              <table className="hours">
+                <tbody>
+                  {DAYS.map((d) => (
+                    <tr key={d.key} className={d.key === today ? "is-today" : undefined}>
+                      <td>
+                        {getText(d.en, d.es)}
+                        {d.key === today && <span className="today"> · {getText("today", "hoy")}</span>}
+                      </td>
+                      <td>7:00 AM – 11:00 PM</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="small">
+                {getText("Last wash at", "Último lavado a las")} <b>{m.lastWash}</b>.{" "}
+                {getText("Quietest on weekday mornings and early evenings.", "Menos gente entre semana por la mañana y temprano en la noche.")}
+              </p>
+              <div className="ctas" style={{ marginTop: 18 }}>
+                <a className="btn btn-orange" href={directions} target="_blank" rel="noopener noreferrer">{getText("Get directions", "Cómo llegar")}</a>
+                <a className="btn btn-navy" href={`tel:${m.phoneHref}`}>{getText("Call the store", "Llamar a la tienda")}</a>
+              </div>
+            </div>
+            <div className="map">
+              <iframe
+                key={m.key}
+                src={mapEmbedUrl(m)}
+                title={getText(`Map of LaundroWell ${m.name}`, `Mapa de LaundroWell ${m.name}`)}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec faq" id="faq">
+        <div className="wrap grid">
+          <div>
+            <span className="eyebrow blue">{getText("Good to know", "Preguntas frecuentes")}</span>
+            <h2 className="cond big" style={{ margin: "10px 0 18px" }}>
+              {getText("Before", "Antes de")}
+              <br />
+              {getText("you come", "venir")}
+            </h2>
+            <p className="small" style={{ fontSize: 16 }}>
+              {getText("Anything else? Call", "¿Algo más? Llame al")}{" "}
+              <a href={`tel:${m.phoneHref}`} style={{ fontWeight: 700, color: "var(--blue)" }}>{m.phoneDisplay}</a>.
+            </p>
+          </div>
+          <div>
+            {faqs.map((f, i) => (
+              <details key={i} open={i === 0}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 };
 

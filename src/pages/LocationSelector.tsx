@@ -1,78 +1,65 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, ArrowRight } from "lucide-react";
-import { useLanguage } from "@/contexts/LanguageContext";
 import logo from "@/assets/LaundroWellLogo.jpg";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { markets, type MarketKey } from "@/lib/market";
+import { storeStatus, useTexasClock } from "@/hooks/use-store-hours";
 
 const LocationSelector = () => {
-  const { language, toggleLanguage, getText } = useLanguage();
+  const { language, setLanguage, getText } = useLanguage();
+  const now = useTexasClock();
+
+  useEffect(() => {
+    document.title = "LaundroWell · Laundromats in San Antonio & Garland, TX";
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center">
-      <div className="max-w-5xl mx-auto px-4 py-16 w-full">
-        <div className="flex justify-end mb-6">
-          <button
-            onClick={toggleLanguage}
-            className="text-sm font-semibold text-primary border border-primary/30 rounded-full px-4 py-1.5 hover:bg-primary/5 transition-colors"
-          >
-            {language === 'en' ? 'Español' : 'English'}
-          </button>
-        </div>
-
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-            {getText('Choose Your Location', 'Elige Tu Ubicación')}
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            {getText(
-              'Select your nearest LaundroWell to view local services, specials, and contact info.',
-              'Selecciona la LaundroWell más cercana para ver servicios, ofertas e información de contacto.'
-            )}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Link to="/san-antonio" className="group">
-            <Card className="h-full border-border hover:border-primary/50 hover:shadow-medium transition-all duration-300">
-              <CardContent className="p-8">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="inline-flex items-center gap-2 text-primary">
-                    <MapPin className="w-5 h-5" />
-                    <span className="text-sm font-semibold uppercase tracking-wide">Texas</span>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                </div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">San Antonio</h2>
-                <p className="text-muted-foreground">107 Latch Dr #110, San Antonio, TX 78213</p>
-              </CardContent>
-            </Card>
-          </Link>
-
-          <Link to="/garland" className="group">
-            <Card className="h-full border-border hover:border-primary/50 hover:shadow-medium transition-all duration-300">
-              <CardContent className="p-8">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="inline-flex items-center gap-2 text-primary">
-                    <MapPin className="w-5 h-5" />
-                    <span className="text-sm font-semibold uppercase tracking-wide">Texas</span>
-                  </div>
-                  <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                </div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Garland</h2>
-                <p className="text-muted-foreground">2006 W Buckingham Rd, Garland, TX 75042</p>
-              </CardContent>
-            </Card>
-          </Link>
-        </div>
-
-        <div className="flex justify-center mt-12">
-          <img
-            src={logo}
-            alt="LaundroWell"
-            className="h-20 object-contain opacity-80"
-          />
+    <div className="lw picker">
+      <div className="wrap bar">
+        <span className="logo"><img src={logo} alt="LaundroWell" /></span>
+        <div className="seg" role="group" aria-label={getText("Language", "Idioma")}>
+          <button type="button" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
+          <button type="button" aria-pressed={language === "es"} onClick={() => setLanguage("es")}>ES</button>
         </div>
       </div>
+
+      <main>
+        <div className="wrap">
+          <span className="eyebrow sky">{getText("Laundromats in Texas", "Lavanderías en Texas")}</span>
+          <h1 className="cond">
+            {getText("Pick your", "Elija su")} <span className="o">LaundroWell</span>
+          </h1>
+          <p className="lede">
+            {getText(
+              "Two neighborhood laundromats, open every day 7am–11pm. Choose yours for hours, specials and directions.",
+              "Dos lavanderías de barrio, abiertas todos los días de 7am a 11pm. Elija la suya para ver horario, ofertas y cómo llegar."
+            )}
+          </p>
+
+          <div className="pick">
+            {(Object.keys(markets) as MarketKey[]).map((key) => {
+              const m = markets[key];
+              const status = storeStatus(m, now.minutes);
+              return (
+                <Link key={key} to={`/${key}`}>
+                  <span className={`status${status.open ? "" : " is-closed"}`}>{getText(status.en, status.es)}</span>
+                  <span className="cond city">{m.name}</span>
+                  <span className="meta">
+                    {m.addressLine1}, {m.addressLine2}
+                    <br />
+                    <b>{m.phoneDisplay}</b>
+                  </span>
+                  <span className="chip">{m.promo[language]}</span>
+                  <span className="go">
+                    <span>{getText(`Go to ${m.name}`, `Ir a ${m.name}`)}</span>
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </main>
     </div>
   );
 };
