@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CheckCircle, Clock, Sparkles, MapPin, Phone } from "lucide-react";
 import heroImage from "@/assets/hero-laundromat.jpg";
-import OpeningSpecialFront from "@/assets/EDDM bilingual - final-1.png";
+import OpeningSpecialFront from "@/assets/opening-special-free-dry.jpg";
 import OpeningSpecialBack from "@/assets/EDDM bilingual - final-2.png";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getMarketConfig } from "@/lib/market";
